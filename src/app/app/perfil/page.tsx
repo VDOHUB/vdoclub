@@ -1,4 +1,6 @@
 import { getSessionProfile } from "@/lib/auth";
+import { updateProfile } from "@/lib/actions/profile";
+import { SubmitButton } from "@/components/submit-button";
 import { addPortfolioItem, deletePortfolioItem, updateAvatar } from "@/lib/actions/portfolio";
 import Link from "next/link";
 import { Avatar, Badge, Card, ErrorNote, Input, Label } from "@/components/ui";
@@ -14,9 +16,9 @@ const roleLabel: Record<string, string> = {
 export default async function PerfilPage({
   searchParams,
 }: {
-  searchParams: Promise<{ error?: string }>;
+  searchParams: Promise<{ error?: string; saved?: string }>;
 }) {
-  const { error } = await searchParams;
+  const { error, saved } = await searchParams;
   const session = await getSessionProfile();
   if (!session) return null;
   const { supabase, profile, user } = session;
@@ -25,9 +27,15 @@ export default async function PerfilPage({
     profile.role === "supplier"
       ? await supabase
           .from("supplier_categories")
-          .select("categories(name)")
+          .select("category_id, categories(name)")
           .eq("supplier_id", user.id)
       : { data: [] };
+
+  const { data: allCategories } =
+    profile.role === "supplier"
+      ? await supabase.from("categories").select("id, name").eq("active", true).order("name")
+      : { data: [] };
+  const selectedIds = new Set((categories ?? []).map((c) => c.category_id));
 
   const { data: portfolio } = await supabase
     .from("portfolio_items")
@@ -47,6 +55,11 @@ export default async function PerfilPage({
       <h1 className="font-serif text-2xl text-white mb-6">Meu perfil</h1>
 
       <ErrorNote message={error} />
+      {saved && (
+        <p className="mb-4 text-sm text-green-300 bg-green-950/30 border border-green-900/40 rounded-lg px-3.5 py-2.5">
+          Dados atualizados.
+        </p>
+      )}
 
       <Card>
         <div className="flex items-center justify-between mb-4">
@@ -103,6 +116,42 @@ export default async function PerfilPage({
             </div>
           </div>
         )}
+
+        <details className="mt-4 pt-4 border-t border-wood/20 group">
+          <summary className="cursor-pointer text-sm font-medium text-[#d4b896] hover:underline list-none">
+            Editar meus dados
+          </summary>
+          <form action={updateProfile} className="mt-4 space-y-3">
+            <div>
+              <Label>Nome</Label>
+              <Input type="text" name="name" required defaultValue={profile.name} />
+            </div>
+            <div>
+              <Label>Telefone</Label>
+              <Input type="tel" name="phone" required defaultValue={profile.phone} />
+            </div>
+            {profile.role === "supplier" && (
+              <div>
+                <Label>Categorias</Label>
+                <div className="grid grid-cols-2 gap-2">
+                  {(allCategories ?? []).map((c) => (
+                    <label key={c.id} className="flex items-center gap-2 text-sm text-cream/90">
+                      <input
+                        type="checkbox"
+                        name="category_ids"
+                        value={c.id}
+                        defaultChecked={selectedIds.has(c.id)}
+                        className="accent-[#d4b896]"
+                      />
+                      {c.name}
+                    </label>
+                  ))}
+                </div>
+              </div>
+            )}
+            <SubmitButton pendingText="Salvando...">Salvar alterações</SubmitButton>
+          </form>
+        </details>
       </Card>
 
       <div className="mt-8">
