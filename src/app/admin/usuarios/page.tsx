@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { getSessionProfile } from "@/lib/auth";
+import { deleteUser } from "@/lib/actions/admin";
+import { ConfirmDeleteButton } from "@/components/confirm-delete-button";
 import { Avatar, Badge, Card, ErrorNote } from "@/components/ui";
 import type { ProfileRole, ProfileStatus } from "@/lib/supabase/types";
 
@@ -30,9 +32,9 @@ function formatDate(iso: string | null) {
 export default async function UsuariosPage({
   searchParams,
 }: {
-  searchParams: Promise<{ role?: string }>;
+  searchParams: Promise<{ role?: string; error?: string; deleted?: string }>;
 }) {
-  const { role } = await searchParams;
+  const { role, error: actionError, deleted } = await searchParams;
   const session = await getSessionProfile();
   if (!session) return null;
 
@@ -54,7 +56,12 @@ export default async function UsuariosPage({
       <h1 className="font-serif text-2xl text-white mb-1">Usuários</h1>
       <p className="text-sm text-muted mb-6">Todas as contas cadastradas no VDO CLUB.</p>
 
-      <ErrorNote message={error?.message} />
+      <ErrorNote message={error?.message ?? actionError} />
+      {deleted && (
+        <p className="mb-4 text-sm text-green-300 bg-green-950/30 border border-green-900/40 rounded-lg px-3.5 py-2.5">
+          Conta excluída.
+        </p>
+      )}
 
       <div className="flex flex-wrap gap-2 mb-6">
         {filters.map((f) => (
@@ -89,6 +96,14 @@ export default async function UsuariosPage({
                   {formatDate(u.last_sign_in_at)}
                 </div>
               </div>
+              {u.role !== "admin" && u.id !== session.user.id && (
+                <form action={deleteUser} className="flex-shrink-0">
+                  <input type="hidden" name="id" value={u.id} />
+                  <ConfirmDeleteButton
+                    message={`Excluir a conta de ${u.name || u.email}? Os orçamentos, avaliações e arquivos dela também serão apagados. Isso não pode ser desfeito.`}
+                  />
+                </form>
+              )}
             </div>
           </Card>
         ))}

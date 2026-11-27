@@ -77,3 +77,20 @@ export async function toggleCategory(formData: FormData) {
   revalidatePath("/admin/categorias");
 }
 
+
+// Exclui uma conta cadastrada errada (só arquiteto/fornecedor) e os arquivos dela no Storage.
+export async function deleteUser(formData: FormData) {
+  const session = await requireAdmin();
+  const id = String(formData.get("id"));
+
+  const { data, error } = await session.supabase.rpc("admin_delete_user", { target: id });
+  if (error) redirect(`/admin/usuarios?error=${encodeURIComponent(error.message)}`);
+
+  // Limpeza dos arquivos: se alguma falhar, a conta já foi removida e sobra só um arquivo solto.
+  for (const [bucket, paths] of Object.entries(data ?? {})) {
+    if (paths.length > 0) await session.supabase.storage.from(bucket).remove(paths).catch(() => {});
+  }
+
+  revalidatePath("/admin/usuarios");
+  redirect("/admin/usuarios?deleted=1");
+}

@@ -259,6 +259,10 @@ export interface Database {
           last_sign_in_at: string | null;
         }[];
       };
+      admin_delete_user: {
+        Args: { target: string };
+        Returns: Record<string, string[]>;
+      };
     };
     Enums: {
       profile_role: ProfileRole;
