@@ -44,7 +44,7 @@ export function SponsorsStrip({ sponsors }: { sponsors: Sponsor[] }) {
     ));
 
   return (
-    <section aria-label="Patrocinadores do VDO CLUB" className="min-[1700px]:hidden mt-8">
+    <section aria-label="Patrocinadores do VDO CLUB" className="min-[1100px]:hidden mt-8">
       <h2 className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#d4b896] mb-3">
         Patrocinadores
       </h2>

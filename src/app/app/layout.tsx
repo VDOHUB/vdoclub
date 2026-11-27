@@ -61,7 +61,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         </div>
       </header>
       <main className="flex-1 pb-20 sm:pb-0">
-        <div className="max-w-5xl mx-auto px-6 py-10 w-full">{children}</div>
+        <div className="max-w-5xl mx-auto px-6 py-10 w-full min-[1100px]:max-[1699px]:mx-0 min-[1100px]:max-[1699px]:ml-[17.5rem] min-[1100px]:max-[1699px]:w-[calc(100%-17.5rem)]">{children}</div>
       </main>
       <PhoneSponsors sponsors={sponsors ?? []} />
       <MobileTabBar isAdmin={profile.role === "admin"} />

@@ -51,11 +51,11 @@ export function PhoneSponsors({ sponsors }: { sponsors: Sponsor[] }) {
   return (
     <aside
       aria-label="Patrocinadores do VDO CLUB"
-      className="hidden min-[1700px]:block [@media(max-height:660px)]:hidden fixed top-24 z-30 w-64"
-      style={{ left: "calc((100vw - 64rem) / 2 - 18rem)" }}
+      className="hidden min-[1100px]:block [@media(max-height:540px)]:hidden fixed top-20 z-30 w-64"
+      style={{ left: "max(1rem, calc((100vw - 64rem) / 2 - 18rem))" }}
     >
       <div className="relative rounded-[2.4rem] bg-[#0a0501] p-[7px] border border-wood/40 shadow-[0_24px_60px_rgba(0,0,0,0.55)]">
-        <div className="relative rounded-[2rem] overflow-hidden bg-ink h-[520px] flex flex-col">
+        <div className="relative rounded-[2rem] overflow-hidden bg-ink h-[min(520px,calc(100vh-9rem))] flex flex-col">
           <div className="absolute top-2 left-1/2 -translate-x-1/2 w-20 h-5 rounded-full bg-black z-10" />
 
           <div className="h-9 flex-shrink-0" />
